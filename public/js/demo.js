@@ -1,0 +1,22 @@
+// Guion de demostración: permite probar IncluAula en clase o en la sustentación sin micrófono ni internet.
+export const DEMO_SCRIPT = [
+  'Buenas noches a todos. Hoy vamos a estudiar los casos de uso y los actores del sistema.',
+  'Un actor es cualquier persona o sistema externo que interactúa con el software que estamos diseñando.',
+  'En nuestro proyecto tenemos tres actores principales: el estudiante, el docente y el administrador.',
+  'Camila, recuerda que el examen incluye un diagrama de casos de uso con al menos cinco casos.',
+  'Un caso de uso describe una función que el sistema ofrece a un actor para lograr un objetivo concreto.',
+  'Por ejemplo, el caso de uso iniciar sesión tiene como actor principal al usuario registrado.',
+  'Cada caso de uso debe tener una precondición, un flujo principal y flujos alternativos.',
+  'La precondición es lo que debe ser verdad antes de que el caso de uso empiece.',
+  'El flujo principal es el camino feliz, cuando todo sale bien y el actor logra su objetivo.',
+  'Los flujos alternativos describen qué pasa cuando hay un error o el usuario decide otra cosa.',
+  'Mateo, ¿qué flujo alternativo pondrías para el inicio de sesión con una contraseña incorrecta?',
+  'Muy bien, mostrar un mensaje claro y permitir recuperar la contraseña es un flujo alternativo válido.',
+  'Ahora veamos la relación include, que se usa cuando un caso de uso siempre necesita a otro.',
+  'La relación extend, en cambio, agrega un comportamiento opcional que solo ocurre bajo cierta condición.',
+  'Recuerden que include es obligatorio y extend es opcional, esto suele aparecer en el examen.',
+  'Valeria, ¿puedes decirnos un ejemplo de extend en un sistema de biblioteca?',
+  'Perfecto, renovar el préstamo es un comportamiento opcional que extiende al caso de uso prestar libro.',
+  'Para la próxima clase traigan el diagrama de casos de uso de su proyecto integrador.',
+  'Eso es todo por hoy. Subiré el resumen y las diapositivas a la plataforma. Gracias.',
+];

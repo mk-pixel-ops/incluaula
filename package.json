@@ -1,0 +1,14 @@
+{
+  "name": "incluaula",
+  "version": "1.0.0",
+  "description": "IncluAula: plataforma de comunicación educativa accesible para clases presenciales (Proyecto Integrador II, UTP Ica).",
+  "main": "server.js",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=22.5.0" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js",
+    "test": "node --disable-warning=ExperimentalWarning test/api.test.js && node --disable-warning=ExperimentalWarning test/backup.test.js"
+  }
+}

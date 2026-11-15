@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: incluaula
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/auth/me
+    envVars:
+      - key: NODE_ENV
+        value: production
