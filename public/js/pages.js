@@ -79,7 +79,7 @@ export async function newClassModal() {
   } },
     h('div', { class: 'field' }, h('label', { for: 'nc-course' }, 'Curso'), sel, cname),
     h('div', { class: 'field' }, h('label', { for: 'nc-title' }, 'Título de la clase'), title),
-    h('div', { class: 'field' }, h('label', { for: 'nc-vocab' }, 'Vocabulario del curso (opcional)'), vocab, h('span', { class: 'hint' }, 'IncluAula da más peso a estas palabras al sacar palabras clave e ideas principales.')),
+    h('div', { class: 'field' }, h('label', { for: 'nc-vocab' }, 'Vocabulario del curso (opcional)'), vocab, null),
     h('div', { class: 'field' }, h('label', { for: 'nc-guests' }, 'Ingreso de invitados'), guests),
     h('label', { class: 'check' }, approve, 'Yo apruebo también a los estudiantes con cuenta (sala de espera para todos)')),
   { actions: [h('button', { class: 'btn ghost', onclick: () => m.close() }, 'Cancelar'), h('button', { class: 'btn', type: 'submit', form: 'ncform' }, 'Crear clase')] });
@@ -148,7 +148,7 @@ async function alerts() {
     h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => { vibrate(); toast(navigator.vibrate ? 'Si tu celular vibró, la vibración funciona.' : 'Este dispositivo o navegador no admite vibración: usarás el aviso visual.'); } }, icon('vibrate'), 'Probar vibración'), h('button', { class: 'btn', onclick: () => ruleModal() }, icon('plus'), 'Nueva alerta'))),
     h('div', { class: 'notice info mb' }, icon('bulb'), h('div', {}, 'Las alertas son un apoyo, no una garantía: la transcripción automática puede fallar con nombres propios. Por eso el aviso siempre muestra el fragmento y dice «posible mención».')),
     rulesBox,
-    h('div', { class: 'card mt' }, h('div', { class: 'card-h' }, h('h3', {}, icon('target'), 'Probar mis alertas')), h('p', { class: 'small muted mb' }, 'Escribe una frase y mira si tus reglas la detectarían, sin esperar a una clase.'), testIn, h('div', { class: 'mt' }, testOut)),
+    h('div', { class: 'card mt' }, h('div', { class: 'card-h' }, h('h3', {}, icon('target'), 'Probar mis alertas')), null, testIn, h('div', { class: 'mt' }, testOut)),
     h('div', { class: 'row between mt mb' }, h('h2', {}, 'Historial de avisos'), hist.some((a) => !a.read) ? h('button', { class: 'btn ghost sm', onclick: async () => { await api.post('/api/alerts/read-all'); hist.forEach((a) => { a.read = true; }); drawHist(); refreshAlerts(); } }, 'Marcar todo como leído') : null), histBox);
   refreshAlerts();
 
@@ -162,10 +162,10 @@ async function alerts() {
       try { const body = { label: label.value, terms: terms.value, fuzzy: fuzzy.checked, vibrate: vib.checked, cooldown: Number(cd.value) }; if (r) await api.patch(`/api/alert-rules/${r.id}`, body); else await api.post('/api/alert-rules', body); m.close(); await refreshRules(); toast('Alerta guardada', 'ok'); } catch (x) { fail(x); }
     } },
       h('div', { class: 'field' }, h('label', { for: 'r-label' }, 'Nombre de la alerta'), label),
-      h('div', { class: 'field' }, h('label', { for: 'r-terms' }, 'Nombres, variantes, palabras o frases'), terms, h('span', { class: 'hint' }, 'Añade apodos y formas en que podrían decir tu nombre. Hasta 10.')),
-      h('label', { class: 'check' }, fuzzy, h('span', {}, h('b', {}, 'Tolerar errores de transcripción'), h('br'), h('span', { class: 'hint' }, 'Detecta «Banesa» si buscas «Vanesa». Útil con nombres propios.'))),
-      h('label', { class: 'check' }, vib, h('span', {}, h('b', {}, 'Vibrar en el celular'), h('br'), h('span', { class: 'hint' }, 'Solo funciona con la pantalla encendida y si el navegador lo permite.'))),
-      h('div', { class: 'field' }, h('label', { for: 'r-cd' }, 'Segundos de espera entre avisos'), cd, h('span', { class: 'hint' }, 'Evita que se repita el aviso si lo dicen varias veces seguidas.'))),
+      h('div', { class: 'field' }, h('label', { for: 'r-terms' }, 'Nombres, variantes, palabras o frases'), terms, null),
+      h('label', { class: 'check' }, fuzzy, h('span', {}, h('b', {}, 'Tolerar errores de transcripción'), h('br'), null)),
+      h('label', { class: 'check' }, vib, h('span', {}, h('b', {}, 'Vibrar en el celular'), h('br'), null)),
+      h('div', { class: 'field' }, h('label', { for: 'r-cd' }, 'Segundos de espera entre avisos'), cd, null)),
     { actions: [h('button', { class: 'btn ghost', onclick: () => m.close() }, 'Cancelar'), h('button', { class: 'btn', type: 'submit', form: 'rf' }, 'Guardar')] });
   }
 }
@@ -214,14 +214,14 @@ function settings() {
     h('div', { class: 'grid g2' },
       h('form', { class: 'card col', onsubmit: async (e) => { e.preventDefault(); try { const r = await api.patch('/api/me', { name: name.value, alias: alias.value }); S.user = r.user; toast('Perfil actualizado', 'ok'); settings(); } catch (x) { fail(x); } } },
         h('div', { class: 'card-h' }, h('h3', {}, icon('user'), 'Perfil')),
-        h('div', { class: 'field' }, h('label', { for: 'c-name' }, 'Nombre'), name), h('div', { class: 'field' }, h('label', { for: 'c-alias' }, 'Alias'), alias, h('span', { class: 'hint' }, 'Es el nombre que verá el docente en preguntas y turnos.')),
+        h('div', { class: 'field' }, h('label', { for: 'c-name' }, 'Nombre'), name), h('div', { class: 'field' }, h('label', { for: 'c-alias' }, 'Alias'), alias, null),
         u.email ? h('div', { class: 'field' }, h('label', {}, 'Correo'), h('div', { class: 'input', style: { display: 'flex', alignItems: 'center', opacity: .7 } }, u.email)) : null,
         h('button', { class: 'btn', style: { alignSelf: 'flex-start' } }, 'Guardar cambios')),
       guest ? h('div', { class: 'card' }, h('h3', {}, 'Cuenta de invitado'), h('p', { class: 'muted mt' }, 'Tu acceso es temporal. Si quieres conservar notas y alertas entre clases, pide una cuenta a tu institución.'))
         : h('form', { class: 'card col', onsubmit: async (e) => { e.preventDefault(); try { await api.post('/api/me/password', { current: cur.value, next: nw.value }); cur.value = nw.value = ''; toast('Contraseña cambiada', 'ok'); } catch (x) { fail(x); } } },
           h('div', { class: 'card-h' }, h('h3', {}, icon('lock'), 'Contraseña')), h('div', { class: 'field' }, h('label', { for: 'p-cur' }, 'Contraseña actual'), cur), h('div', { class: 'field' }, h('label', { for: 'p-new' }, 'Nueva contraseña'), nw, h('span', { class: 'hint' }, 'Mínimo 8 caracteres, con letras y números.')), h('button', { class: 'btn', style: { alignSelf: 'flex-start' } }, 'Cambiar contraseña'))),
     h('div', { class: 'card mt col' }, h('div', { class: 'card-h' }, h('h3', {}, icon('shield'), 'Privacidad')),
-      h('p', { class: 'small muted' }, 'IncluAula no graba audio. Solo se guarda texto, y el docente decide qué publica. Puedes borrar tus datos personales cuando quieras.'),
+      null,
       !['admin', 'docente'].includes(u.role) ? h('button', { class: 'btn ghost', style: { alignSelf: 'flex-start' }, onclick: async () => { if (await confirmBox('¿Borrar mis notas y avisos?', 'Se eliminarán todas tus notas, marcadores e historial de alertas. No se puede deshacer.', 'Borrar todo', true)) { const r = await api.del('/api/me/data'); toast(`Se borraron ${r.notes} notas y ${r.alerts} avisos`, 'ok'); refreshAlerts(); } } }, icon('trash'), 'Borrar mis notas y avisos') : null,
       h('button', { class: 'btn ghost', style: { alignSelf: 'flex-start' }, onclick: logout }, icon('out'), 'Cerrar sesión')));
 }

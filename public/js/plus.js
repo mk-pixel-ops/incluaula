@@ -50,7 +50,7 @@ export function termCard(t) {
   const m = modal(t.term, h('div', { class: 'col' },
     t.definition ? h('p', {}, t.definition) : h('p', { class: 'muted' }, 'Tu docente todavía no escribió una definición para este término.'),
     h('div', { class: 'row wrap' }, link(`https://www.google.com/search?q=${q}`, 'Buscar en Google'), link(`https://es.wikipedia.org/w/index.php?search=${q}`, 'Buscar en Wikipedia')),
-    h('p', { class: 'tiny muted' }, 'Se abre en otra pestaña y solo se envía la palabra del término, nunca el contenido de la clase.')),
+    null),
   { actions: [h('button', { class: 'btn ghost', onclick: () => m.close() }, 'Cerrar')] });
 }
 
@@ -66,7 +66,7 @@ export function glossaryEditor(classId, terms, onSaved) {
     h('button', { class: 'btn ghost sm', onclick: () => { rows.push({ term: '', definition: '' }); draw(); } }, icon('plus'), 'Agregar término'));
   };
   draw();
-  const m = modal('Términos técnicos del curso', h('div', { class: 'col' }, h('p', { class: 'small muted' }, 'Los estudiantes pueden tocar estas palabras en la transcripción para ver tu definición y buscarlas en Google. También ayudan al reconocedor de voz.'), box), {
+  const m = modal('Términos técnicos del curso', h('div', { class: 'col' }, null, box), {
     wide: true, actions: [h('button', { class: 'btn ghost', onclick: () => m.close() }, 'Cancelar'), h('button', { class: 'btn', onclick: async () => { try { const r = await api.put(`/api/classes/${classId}/glossary`, { terms: rows.filter((x) => x.term.trim()) }); m.close(); toast('Términos guardados', 'ok'); onSaved && onSaved(r.terms); } catch (x) { fail(x); } } }, 'Guardar')],
   });
 }
@@ -77,7 +77,7 @@ export async function topMarksCard(classId, go) {
   let top = [];
   try { top = (await api.get(`/api/classes/${classId}/marks`)).top || []; } catch { return null; }
   if (!top.length) return h('div', { class: 'card mb' }, h('div', { class: 'card-h' }, h('h3', {}, icon('help'), 'Frases marcadas por el grupo')), h('p', { class: 'small muted' }, 'Nadie marcó frases todavía. Cuando los estudiantes usen «No entendí», «Importante» o «Para el examen», aquí verás cuáles fueron, sin nombres.'));
-  return h('div', { class: 'card mb' }, h('div', { class: 'card-h' }, h('h3', {}, icon('help'), 'Frases marcadas por el grupo')), h('p', { class: 'small muted mb' }, 'Anónimo: solo cuántas personas marcaron cada frase. Las de «No entendí» van primero, son buenas candidatas para repetir en la próxima clase.'),
+  return h('div', { class: 'card mb' }, h('div', { class: 'card-h' }, h('h3', {}, icon('help'), 'Frases marcadas por el grupo')), null,
     h('div', { class: 'list' }, top.map((x) => h('div', { class: 'item' }, h('div', { class: 'meta' }, h('span', {}, `Minuto ${fmtT(x.t_ms)}`), h('span', { class: 'row', style: { gap: '6px' } }, x.no_entendi ? h('span', { class: 'chip danger' }, `${x.no_entendi} No entendí`) : null, x.importante ? h('span', { class: 'chip' }, `${x.importante} Importante`) : null, x.examen ? h('span', { class: 'chip amber' }, `${x.examen} Para el examen`) : null)), h('p', {}, `«${x.text}»`)))));
 }
 
@@ -94,5 +94,5 @@ export async function myMarksView(classId, segs) {
   const chips = h('div', { class: 'row wrap mb', role: 'group', 'aria-label': 'Filtrar marcas' }, [['todas', 'Todas'], ...MARKS.map((m) => [m[0], m[2]])].map(([k, l]) => h('button', { class: 'btn ghost sm', 'aria-pressed': k === f, onclick: (e) => { f = k; chips.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === e.currentTarget)); draw(); } }, l)));
   if (!items.length) return h('div', { class: 'empty' }, h('p', { class: 'muted center', style: { padding: '30px' } }, 'Todavía no marcaste frases. En la transcripción, toca «No entendí», «Importante» o «Para el examen» al lado de cualquier frase y aparecerán aquí con el texto completo.'));
   draw();
-  return h('div', {}, h('p', { class: 'small muted mb' }, 'Tus frases marcadas, completas. Solo tú las ves; al docente le llega únicamente el conteo anónimo.'), chips, list);
+  return h('div', {}, null, chips, list);
 }

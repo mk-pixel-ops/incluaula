@@ -64,9 +64,9 @@ export function landing() {
     ['target', 'Pulso de Comprensión', 'Un toque anónimo dice «me perdí». El docente lo ve al instante y tú recibes un repaso hecho a tu medida.'],
   ];
   const free = [
-    ['zap', 'Gratis de verdad', 'Sin licencias, sin servicios de pago y sin tarjeta. Todo el sistema usa herramientas abiertas.'],
-    ['wifi', 'Funciona sin internet', 'Con la laptop del docente y un Wi‑Fi o hotspot, la clase corre en red local.'],
-    ['download', 'Se instala como app', 'Ábrelo en el celular y agrégalo a la pantalla de inicio. No pasa por tiendas.'],
+    ['bulb', 'Repasa a tu ritmo', 'Al terminar la clase tienes el resumen, las ideas principales y la transcripción para buscar y exportar en Word o PDF.'],
+    ['headset', 'Accesible para todos', 'Tamaño de letra, contraste, tema oscuro y avisos con vibración, sin tener que explicar por qué los necesitas.'],
+    ['users', 'Desde cualquier dispositivo', 'Entras desde el navegador del celular, la tablet o la computadora. No hay nada que instalar.'],
     ['shield', 'No guarda audio', 'Solo se conserva el texto y el docente decide qué publica al terminar.'],
   ];
   unshelled(h('div', { class: 'landing' },
@@ -74,14 +74,14 @@ export function landing() {
       h('div', { class: 'row' }, h('a', { class: 'btn ghost', href: '#/unirse' }, 'Unirme con código'), h('a', { class: 'btn', href: '#/ingresar' }, 'Iniciar sesión'))),
     h('main', { id: 'view' },
       h('section', { class: 'hero' },
-        h('div', {}, h('span', { class: 'chip amber', style: { marginBottom: '16px' } }, icon('zap'), 'Gratis · sin grabar audio · sin instalar nada'),
+        h('div', {}, h('span', { class: 'chip amber', style: { marginBottom: '16px' } }, icon('zap'), 'Sin grabar audio · sin instalar nada'),
           h('h1', {}, 'Que ninguna palabra ', h('em', {}, 'se pierda'), ' en el aula'),
           h('p', { class: 'lead' }, 'IncluAula convierte la clase presencial en texto claro, te avisa cuando te nombran y deja que todos participen, sin tener que explicar por qué lo necesitan.'),
           h('div', { class: 'row wrap' }, h('a', { class: 'btn lg', href: '#/unirse' }, icon('qr'), 'Entrar con código de clase'), h('a', { class: 'btn lg ghost', href: '#/ingresar' }, 'Tengo una cuenta'))),
         h('div', { class: 'demo-win', role: 'img', 'aria-label': 'Ejemplo de subtítulos en vivo con una alerta por mención del nombre' },
           h('div', { class: 'demo-bar' }, h('span', { class: 'pill live' }, h('span', { class: 'dot' }), 'En vivo'), 'Ingeniería de Software II'), body, alertSlot, chips)),
-      h('section', { class: 'features', 'aria-label': 'Funciones' }, feats.map(([ic, t, p], n) => h('article', { class: `card feat${n === 3 ? ' plus' : ''}` }, h('div', { class: 'ib' }, icon(ic)), h('h3', {}, t), h('p', {}, p), n === 3 ? h('span', { class: 'chip amber', style: { marginTop: '12px' } }, 'Exclusivo de IncluAula') : null))),
-      h('section', { class: 'features', 'aria-label': 'Costo cero' }, free.map(([ic, t, p]) => h('article', { class: 'card feat flat' }, h('div', { class: 'ib' }, icon(ic)), h('h3', {}, t), h('p', {}, p)))))));
+      h('section', { class: 'features', 'aria-label': 'Funciones' }, feats.map(([ic, t, p], n) => h('article', { class: `card feat${n === 3 ? ' plus' : ''}` }, h('div', { class: 'ib' }, icon(ic)), h('h3', {}, t), h('p', {}, p), null))),
+      h('section', { class: 'features', 'aria-label': 'Características' }, free.map(([ic, t, p]) => h('article', { class: 'card feat flat' }, h('div', { class: 'ib' }, icon(ic)), h('h3', {}, t), h('p', {}, p)))))));
   return { cleanup: () => timers.forEach(clearTimeout) };
 }
 

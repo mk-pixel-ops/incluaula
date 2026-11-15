@@ -19,7 +19,7 @@ export async function qrModal(cls) {
   sel.onchange = draw; draw();
   modal('Código QR de la clase', h('div', { class: 'col', style: { alignItems: 'center', textAlign: 'center' } }, box, h('div', { class: 'room-code' }, cls.code),
     h('p', { class: 'small muted' }, 'Los estudiantes escanean el QR o escriben el código en ', h('b', {}, 'incluaula'), '.'),
-    origins.length > 1 ? h('div', { class: 'field', style: { width: '100%', textAlign: 'left' } }, h('label', {}, '¿Con qué dirección entran?'), sel, h('span', { class: 'hint' }, 'Si das la clase sin internet, elige la dirección de red local (empieza por 192.168… o 10.…).')) : null, link,
+    origins.length > 1 ? h('div', { class: 'field', style: { width: '100%', textAlign: 'left' } }, h('label', {}, '¿Con qué dirección entran?'), sel, null) : null, link,
     h('button', { class: 'btn soft', onclick: () => copy(link.textContent, 'Enlace copiado') }, icon('copy'), 'Copiar enlace')), { wide: false });
 }
 
@@ -36,7 +36,7 @@ export async function teacherRoom(info) {
   loadTerms(id).then((t) => { curTerms = t; T.setTerms(t); });
   function editSeg(seg) {
     const ta = h('textarea', { class: 'input', maxlength: 600, value: seg.text, style: { minHeight: '110px' } });
-    const m = modal('Corregir fragmento', h('div', { class: 'col' }, h('p', { class: 'small muted' }, 'IncluAula conserva el texto original y marca este fragmento como «editado» para que nadie lo vea cambiado en silencio.'), ta),
+    const m = modal('Corregir fragmento', h('div', { class: 'col' }, null, ta),
       { actions: [h('button', { class: 'btn ghost', onclick: () => m.close() }, 'Cancelar'), h('button', { class: 'btn', onclick: async () => { try { await api.patch(`/api/segments/${seg.id}`, { text: ta.value }); m.close(); toast('Fragmento corregido', 'ok'); } catch (x) { fail(x); } } }, 'Guardar')] });
   }
 
@@ -121,13 +121,13 @@ export async function teacherRoom(info) {
     const ttsSw = h('label', { class: 'check', title: 'Solo este equipo reproducirá los aportes en voz alta' }, h('input', { type: 'checkbox', checked: st.tts, onchange: async (e) => { st.tts = e.target.checked; try { await api.post(`/api/classes/${id}/tts-device`, { clientId: st.tts ? clientId : null }); toast(st.tts ? 'Este equipo leerá los aportes autorizados' : 'Lectura en voz alta desactivada', 'ok'); } catch (x) { fail(x); } } }), h('span', { class: 'small' }, 'Este equipo lee aportes en voz alta'));
     let body;
     if (st.source === 'mic') body = h('div', { class: 'col', style: { gap: '10px' } }, h('div', { class: 'mic-state' }, icon(st.mic === 'denied' || st.mic === 'off' ? 'mic-off' : 'mic'), h('div', { class: 'grow col', style: { gap: '6px' } }, micNote, meter)),
-      !SR ? h('div', { class: 'notice' }, icon('alert'), 'Este navegador no incluye reconocimiento de voz. Abre IncluAula en Google Chrome o Microsoft Edge, o usa «Escribir».') : h('p', { class: 'tiny muted' }, 'El reconocimiento de voz lo hace el navegador (Chrome o Edge) con internet. IncluAula no guarda audio, solo el texto. Para mejor precisión usa micrófono de solapa.'));
+      !SR ? h('div', { class: 'notice' }, icon('alert'), 'Este navegador no incluye reconocimiento de voz. Abre IncluAula en Google Chrome o Microsoft Edge, o usa «Escribir».') : null);
     else if (st.source === 'manual') {
       const ta = h('textarea', { class: 'input', placeholder: live ? 'Escribe lo que se dice y presiona Enter para enviarlo…' : 'Inicia la transcripción para escribir…', disabled: !live, style: { minHeight: '74px' } });
       let t; ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => api.post(`/api/classes/${id}/partial`, { text: ta.value }).catch(() => {}), 350); });
       const send = () => { const v = ta.value.trim(); if (v) { sendSegment(v); ta.value = ''; } };
       ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
-      body = h('div', { class: 'col', style: { gap: '8px' } }, ta, h('div', { class: 'row between' }, h('span', { class: 'tiny muted' }, 'Funciona sin internet. También puedes nombrar a un estudiante como apoyo de transcripción (pestaña Personas).'), h('button', { class: 'btn sm', disabled: !live, onclick: send }, icon('send'), 'Enviar')));
+      body = h('div', { class: 'col', style: { gap: '8px' } }, ta, h('div', { class: 'row between' }, null, h('button', { class: 'btn sm', disabled: !live, onclick: send }, icon('send'), 'Enviar')));
     } else body = h('div', { class: 'row between wrap' }, h('p', { class: 'small muted', style: { flex: '1 1 260px' } }, 'Simula una clase real con un guion (incluye los nombres «Camila», «Mateo» y «Valeria» para probar alertas). No necesita micrófono ni internet.'),
       demoRun ? h('button', { class: 'btn danger sm', onclick: () => { demoRun = false; drawSource(); } }, icon('stop'), 'Detener demostración') : h('button', { class: 'btn sm', disabled: !live, onclick: runDemo }, icon('play'), live ? 'Iniciar demostración' : 'Inicia la clase primero'));
     sourceBox.append(h('div', { class: 'row between wrap mb' }, seg, ttsSw), body);
@@ -217,7 +217,7 @@ export async function teacherRoom(info) {
       h('div', { class: 'grid g2' }, labels.map(([k, l, ic]) => h('div', { class: 'item row', style: { padding: '8px 12px' } }, icon(ic), h('span', { class: 'small grow' }, l), h('b', {}, cts[k])))),
       h('p', { class: 'tiny muted center' }, p && p.total ? `${p.total} señales en los últimos ${p.window_s / 60} min · ${p.admitted} personas en la sala` : 'Sin señales todavía. Los estudiantes pueden tocar «Me perdí» en cualquier momento, de forma anónima.')),
     h('h4', { class: 'mt mb' }, 'Momentos de confusión'),
-    st.moments.length ? h('div', { class: 'list' }, st.moments.map((m) => h('div', { class: 'item hot' }, h('div', { class: 'meta' }, h('span', {}, `${m.students} personas · minuto ${fmtT(m.t_ms)}`), h('span', {}, ago(m.at))), m.text ? h('p', { class: 'small' }, `«${m.text}»`) : null, h('div', { class: 'row wrap mt', style: { gap: '6px' } }, m.seq ? h('button', { class: 'btn ghost sm', onclick: () => T.scrollToSeq(m.seq) }, 'Ver fragmento') : null, h('button', { class: 'btn sm', onclick: () => checkUnderstanding(m) }, icon('list'), 'Lanzar comprobación'))))) : h('p', { class: 'small muted' }, 'Cuando varias personas se pierdan al mismo tiempo, IncluAula te lo avisa y guarda el fragmento para el repaso dirigido.')];
+    st.moments.length ? h('div', { class: 'list' }, st.moments.map((m) => h('div', { class: 'item hot' }, h('div', { class: 'meta' }, h('span', {}, `${m.students} personas · minuto ${fmtT(m.t_ms)}`), h('span', {}, ago(m.at))), m.text ? h('p', { class: 'small' }, `«${m.text}»`) : null, h('div', { class: 'row wrap mt', style: { gap: '6px' } }, m.seq ? h('button', { class: 'btn ghost sm', onclick: () => T.scrollToSeq(m.seq) }, 'Ver fragmento') : null, h('button', { class: 'btn sm', onclick: () => checkUnderstanding(m) }, icon('list'), 'Lanzar comprobación'))))) : null];
   }
   async function checkUnderstanding(m) {
     try { await api.post(`/api/classes/${id}/activities`, { kind: 'comprension', prompt: `¿Quedó clara esta idea? «${(m.text || 'la última explicación').slice(0, 150)}»`, minutes: 2 }); toast('Comprobación lanzada por 2 minutos', 'ok'); st.tab = 'actividades'; drawTabs(); drawPanel(); } catch (x) { fail(x); }
@@ -251,7 +251,7 @@ export async function teacherRoom(info) {
       h('div', { class: 'card pad-sm' }, h('h4', { class: 'mb' }, `En la clase (${a.length})`),
         a.length ? h('div', { class: 'list' }, a.map((p) => h('div', { class: 'row between' }, h('span', { class: 'small row', style: { gap: '8px' } }, h('span', { class: 'conn' + (p.online ? '' : ' off'), style: p.online ? {} : { animation: 'none', color: 'var(--muted)' } }, h('i', { style: p.online ? {} : { background: 'var(--line)', animation: 'none' } })), p.name, p.guest ? h('span', { class: 'chip line' }, 'invitado') : null, p.captioner ? h('span', { class: 'chip amber' }, 'apoyo de transcripción') : null),
           h('div', { class: 'row', style: { gap: '4px' } }, h('button', { class: 'btn ghost icon sm', title: p.captioner ? 'Quitar apoyo de transcripción' : 'Nombrar apoyo de transcripción (puede escribir subtítulos)', 'aria-label': 'Apoyo de transcripción', onclick: () => partAct(p.id, p.captioner ? 'captioner_off' : 'captioner_on') }, icon('headset')), h('button', { class: 'btn ghost icon sm', title: 'Quitar de la clase', 'aria-label': 'Quitar de la clase', onclick: async () => { if (await confirmBox('¿Quitar de la clase?', `${p.name} no podrá volver a entrar.`, 'Quitar', true)) partAct(p.id, 'remove'); } }, icon('x')))))) : h('p', { class: 'small muted' }, 'Aún no se une nadie. Comparte el código o el QR.'),
-        h('p', { class: 'tiny muted mt' }, 'El apoyo de transcripción es un compañero que escribe subtítulos cuando no hay micrófono ni internet: una alternativa gratuita al subtitulador profesional.'))];
+        null)];
   }
 
   // ---------- Material

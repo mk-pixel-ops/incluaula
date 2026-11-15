@@ -37,7 +37,7 @@ function build() {
         h('div', { style: { minWidth: 0, flex: 1 } }, h('div', { class: 'nm' }, S.user.alias || S.user.name), h('div', { class: 'rl' }, ROLE[S.user.role])),
         h('button', { class: 'btn ghost icon sm', style: { color: '#fff', borderColor: 'rgba(255,255,255,.3)' }, title: 'Cerrar sesión', 'aria-label': 'Cerrar sesión', onclick: logout }, icon('out')))),
     h('div', { class: 'main' },
-      h('header', { class: 'top' }, h('a', { class: 'logo no-print', href: '#/inicio', style: { color: 'var(--brand)', display: 'none' }, id: 'mlogo' }, logoSvg()), h('div', { class: 'grow' }, h('h1', { id: 'ptitle' }), h('span', { id: 'ptools', class: 'row' })), contrastBtn, themeBtn),
+      h('header', { class: 'top' }, h('a', { class: 'logo no-print', href: '#/inicio', style: { color: 'var(--brand)', display: 'none' }, id: 'mlogo' }, logoSvg()), h('div', { class: 'grow' }, h('h1', { id: 'ptitle' }), h('span', { id: 'ptools', class: 'row' })), contrastBtn, themeBtn, h('button', { class: 'btn ghost icon mob-only', title: 'Cerrar sesión', 'aria-label': 'Cerrar sesión', onclick: logout }, icon('out'))),
       h('main', { id: 'view', tabindex: '-1' })),
     h('nav', { class: 'bottom', id: 'bnav', 'aria-label': 'Navegación móvil' })));
   if (matchMedia('(max-width: 860px)').matches) $('#mlogo').style.display = 'flex';
@@ -59,7 +59,7 @@ export function page(title, ...content) {
   $('#ptitle').textContent = title; document.title = `${title} · IncluAula`;
   clear($('#nav')).append(...navLinks());
   clear($('#bnav')).append(...navLinks('bottom').slice(0, 5));
-  const v = clear($('#view')); v.append(...content.flat());
+  const v = clear($('#view')); v.append(...content.flat(Infinity).filter((x) => x != null && x !== false));
   return v;
 }
 export const tools = (...n) => { const t = $('#ptools'); if (t) clear(t).append(...n); };

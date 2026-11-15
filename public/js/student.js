@@ -43,13 +43,13 @@ export async function studentLive(info) {
   const head = h('div', { class: 'class-h' }, h('div', {}, h('div', { class: 'tiny muted strong', style: { textTransform: 'uppercase', letterSpacing: '.05em' } }, `${c.course} · ${c.teacher}`), h('h1', {}, c.title)), h('div', { class: 'row wrap' }, pill, conn, focusBtn));
 
   // ---------- pulso de comprensión (plus)
-  const pulseNote = h('p', { class: 'tiny muted' }, 'Tu señal es anónima: el docente solo ve cuántas personas la envían.');
+  const pulseNote = h('p', { class: 'tiny muted' });
   const pulseBtns = PULSE.map(([kind, ic, cls, label, sub]) => h('button', { class: `pulse-btn ${cls}`, 'data-kind': kind, onclick: (e) => sendPulse(kind, e.currentTarget) }, icon(ic), label, h('small', {}, sub)));
   const pulseBar = h('section', { 'aria-label': 'Pulso de comprensión' }, h('div', { class: 'pulse-bar' }, pulseBtns), pulseNote);
   const drawPulse = () => {
     const live = st.status === 'en_vivo'; pulseBtns.forEach((b) => { b.disabled = !live; });
     const p = st.pulse;
-    pulseNote.textContent = !live ? 'El pulso se activa cuando la clase está en vivo.' : p && p.total ? `Ahora mismo: ${p.counts.perdi + p.counts.repite + p.counts.despacio} necesitan apoyo · ${p.counts.entendi} entendieron. Tu señal es anónima.` : 'Tu señal es anónima: el docente solo ve cuántas personas la envían.';
+    pulseNote.textContent = live && p && p.total ? `Ahora mismo: ${p.counts.perdi + p.counts.repite + p.counts.despacio} necesitan apoyo · ${p.counts.entendi} entendieron.` : '';
   };
   async function sendPulse(kind, btn) {
     try { await api.post(`/api/classes/${id}/pulse`, { kind }); btn.classList.add('sent'); toast(kind === 'entendi' ? '¡Gracias! Se avisó que vas bien.' : 'Enviado de forma anónima. El docente lo verá.', 'ok'); pulseBtns.forEach((b) => { b.disabled = true; }); setTimeout(() => { btn.classList.remove('sent'); drawPulse(); }, 8000); }
@@ -81,7 +81,7 @@ export async function studentLive(info) {
     return [
       h('div', { class: 'card pad-sm' }, h('h4', { class: 'mb' }, 'Palabras clave'), keywords.length ? h('div', { class: 'row wrap', style: { gap: '6px' } }, keywords.map((k) => h('button', { class: 'chip', style: { cursor: 'pointer', border: 0 }, title: `Aparece ${k.count} veces. Toca para buscarla.`, onclick: () => T.setQuery(k.term) }, '# ' + k.term))) : h('p', { class: 'small muted' }, 'Aparecerán cuando haya suficiente texto.')),
       h('div', { class: 'card pad-sm mt' }, h('div', { class: 'row between' }, h('h4', {}, 'Ideas principales'), h('span', { class: 'chip line' }, 'Automático')),
-        h('p', { class: 'tiny muted mb' }, 'Generadas por IncluAula desde la transcripción. Toca una para ir al fragmento original.'),
+        null,
         ideas.length ? h('div', { class: 'list' }, ideas.map((i) => h('button', { class: 'item', style: { textAlign: 'left', cursor: 'pointer' }, onclick: () => T.scrollToSeq(i.seq) }, h('p', { class: 'small' }, i.text)))) : h('p', { class: 'small muted' }, 'Todavía no hay ideas suficientes.')),
       st.shared.length || st.feed.length ? h('div', { class: 'card pad-sm mt' }, h('h4', { class: 'mb' }, 'Para todo el grupo'),
         h('div', { class: 'list' }, st.shared.map((s) => h('div', { class: 'item' }, h('div', { class: 'meta' }, h('span', {}, 'Respuesta del docente')), h('p', { class: 'small strong' }, s.text), h('p', { class: 'small' }, s.answer))),
@@ -101,7 +101,7 @@ export async function studentLive(info) {
       h('div', { class: 'card pad-sm col' }, h('h4', {}, 'Pregunta privada'),
         st.draftSeg ? h('div', { class: 'item frag row between' }, h('span', { class: 'small' }, `Sobre: «${st.draftSeg.text.slice(0, 90)}${st.draftSeg.text.length > 90 ? '…' : ''}»`), h('button', { class: 'btn ghost icon sm', 'aria-label': 'Quitar fragmento', onclick: () => { st.draftSeg = null; drawPanel(); } }, icon('x'))) : null,
         ta, h('div', { class: 'row between' }, cnt, send)),
-      h('div', { class: 'card pad-sm mt col' }, h('h4', {}, 'Pedir una aclaración rápida'), h('p', { class: 'tiny muted' }, 'El docente ve cuántas personas lo piden, nunca quién.'), h('div', { class: 'row wrap', style: { gap: '6px' } }, CLAR.map(([k, l]) => clar(k, l)))),
+      h('div', { class: 'card pad-sm mt col' }, h('h4', {}, 'Pedir una aclaración rápida'), null, h('div', { class: 'row wrap', style: { gap: '6px' } }, CLAR.map(([k, l]) => clar(k, l)))),
       h('h4', { class: 'mt mb' }, 'Mis preguntas'),
       h('div', { class: 'list' }, [...st.pending.map((p) => h('div', { class: 'item hot' }, h('p', { class: 'small' }, p.text), h('div', { class: 'row between mt' }, h('span', { class: 'chip amber' }, 'Envío pendiente'), h('button', { class: 'btn sm', onclick: () => { st.pending = st.pending.filter((x) => x !== p); store.set(draftKey, p.text); drawPanel(); } }, 'Recuperar borrador')))),
         ...st.qs.map((q) => h('div', { class: 'item' }, h('div', { class: 'meta' }, h('span', {}, ago(q.created_at)), q.shared ? h('span', { class: 'chip' }, 'Compartida sin tu nombre') : null),
@@ -128,10 +128,10 @@ export async function studentLive(info) {
     const ta = h('textarea', { class: 'input', maxlength: 400, placeholder: 'Escribe lo que quieres aportar a la clase…' });
     const anon = h('input', { type: 'checkbox' });
     return [
-      h('div', { class: 'card pad-sm col' }, h('h4', {}, 'Pedir la palabra'), h('p', { class: 'tiny muted' }, 'El docente verá tu solicitud y te dará el turno. Ningún micrófono se activa solo.'),
+      h('div', { class: 'card pad-sm col' }, h('h4', {}, 'Pedir la palabra'), null,
         active ? h('div', { class: `notice ${active.status === 'asignado' ? 'info' : ''}` }, icon(active.status === 'asignado' ? 'check' : 'clock'), h('div', {}, active.status === 'asignado' ? '¡Es tu turno! Puedes hablar.' : 'Solicitud enviada. Esperando al docente…'), h('button', { class: 'btn ghost sm', style: { marginLeft: 'auto' }, onclick: () => turnAct(active.id, 'cancel') }, 'Cancelar'))
           : h('button', { class: 'btn soft', onclick: async () => { try { await api.post(`/api/classes/${id}/turns`, { kind: 'palabra' }); await loadTurns(); } catch (x) { fail(x); } } }, icon('hand'), 'Pedir la palabra')),
-      h('div', { class: 'card pad-sm mt col' }, h('h4', {}, 'Aporte escrito'), h('p', { class: 'tiny muted' }, 'El docente puede leerlo en voz alta o publicarlo para el grupo.'), ta,
+      h('div', { class: 'card pad-sm mt col' }, h('h4', {}, 'Aporte escrito'), null, ta,
         h('label', { class: 'check' }, anon, h('span', { class: 'small' }, 'Publicar sin mostrar mi nombre')),
         h('button', { class: 'btn', onclick: async () => { try { await api.post(`/api/classes/${id}/turns`, { kind: 'escrito', text: ta.value, anonymous: anon.checked }); ta.value = ''; toast('Aporte enviado al docente', 'ok'); await loadTurns(); } catch (x) { fail(x); } } }, icon('send'), 'Enviar aporte')),
       h('h4', { class: 'mt mb' }, 'Mis solicitudes'),
@@ -187,7 +187,7 @@ export async function studentLive(info) {
     let t; ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => api.post(`/api/classes/${id}/partial`, { text: ta.value }).catch(() => {}), 350); });
     const send = async () => { const text = ta.value.trim(); if (!text) return; try { await api.post(`/api/classes/${id}/segments`, { text }); ta.value = ''; } catch (x) { fail(x); } };
     ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
-    return [h('div', { class: 'notice info mb' }, icon('headset'), h('div', {}, h('b', {}, 'Eres apoyo de transcripción. '), 'Lo que escribas aparece para toda la clase como subtítulo. Gracias por ayudar a tus compañeros.')), ta, h('button', { class: 'btn mt', onclick: send }, icon('send'), 'Enviar subtítulo')];
+    return [h('div', { class: 'notice info mb' }, icon('headset'), h('div', {}, h('b', {}, 'Eres apoyo de transcripción. '), 'Lo que escribas aparece para toda la clase como subtítulo.')), ta, h('button', { class: 'btn mt', onclick: send }, icon('send'), 'Enviar subtítulo')];
   }
 
   // ---------- alertas en pantalla

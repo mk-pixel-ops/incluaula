@@ -34,11 +34,11 @@ export async function reviewView(info) {
     if (isT) out.push(publishCard());
     out.push(h('div', { class: 'card' }, h('div', { class: 'card-h' }, h('h3', {}, icon('bulb'), 'Ideas principales'), sum ? badge : null),
       !sum || !sum.ideas.length ? empty('bulb', 'Aún no hay resumen', isT ? 'No hubo texto suficiente. Puedes escribir las ideas tú mismo.' : 'El docente no publicó un resumen.', isT ? h('button', { class: 'btn', onclick: () => editSummary([]) }, icon('plus'), 'Escribir resumen') : null)
-        : h('div', { class: 'col' }, !sum.auto ? null : h('p', { class: 'small muted' }, 'Estas ideas las generó IncluAula a partir de la transcripción. Cada una conserva el vínculo con el fragmento de origen.'),
+        : h('div', { class: 'col' }, !sum.auto ? null : null,
           h('ol', { class: 'steps-help' }, sum.ideas.map((i) => h('li', {}, h('div', {}, h('p', {}, i.text), canText && i.segment_id ? h('button', { class: 'btn tiny-link', onclick: () => { st.tab = 'transcripcion'; drawTabs(); drawPanel().then(() => T && T.rows.size && jumpToSeg(i.segment_id)); } }, 'Ver fragmento de origen') : null)))),
           isT ? h('div', { class: 'row wrap' }, h('button', { class: 'btn', onclick: () => editSummary(sum.ideas) }, icon('pencil'), 'Revisar y editar'), h('button', { class: 'btn ghost', onclick: async () => { if (await confirmBox('¿Regenerar el resumen?', 'Se reemplazará el resumen actual por uno nuevo generado automáticamente.', 'Regenerar')) { await api.post(`/api/classes/${id}/summary/generate`); drawPanel(); } } }, icon('refresh'), 'Regenerar')) : null)));
     if (ins && ins.keywords.length) out.push(h('div', { class: 'card mt' }, h('div', { class: 'card-h' }, h('h3', {}, 'Palabras clave')), h('div', { class: 'row wrap', style: { gap: '8px' } }, ins.keywords.map((k) => h('span', { class: 'chip' }, `# ${k.term}`, h('small', { style: { opacity: .7 } }, ` ×${k.count}`))))));
-    out.push(h('p', { class: 'tiny muted mt' }, 'La transcripción y el resumen automáticos pueden contener errores y no reemplazan la interpretación en Lengua de Señas Peruana ni los ajustes razonables que cada persona necesite.'));
+    
     return out;
   }
   const jumpToSeq = (seq) => T && T.scrollToSeq(seq);
@@ -47,7 +47,7 @@ export async function reviewView(info) {
     const list = ideas.map((i) => ({ ...i })); const box = h('div', { class: 'col' });
     const draw = () => { clear(box); list.forEach((i, n) => { const ta = h('textarea', { class: 'input', maxlength: 400, style: { minHeight: '64px' }, 'aria-label': `Idea ${n + 1}`, value: i.text, oninput: (e) => { i.text = e.target.value; } }); box.append(h('div', { class: 'row', style: { alignItems: 'flex-start' } }, h('div', { class: 'grow' }, ta), h('button', { class: 'btn ghost icon sm', 'aria-label': 'Quitar idea', onclick: () => { list.splice(n, 1); draw(); } }, icon('trash')))); }); box.append(h('button', { class: 'btn ghost sm', style: { alignSelf: 'flex-start' }, onclick: () => { list.push({ text: '' }); draw(); } }, icon('plus'), 'Agregar idea')); };
     draw();
-    const m = modal('Revisar el resumen', h('div', { class: 'col' }, h('p', { class: 'small muted' }, 'Corrige lo que haga falta. Al guardar, el resumen deja de estar marcado como automático.'), box), { wide: true, actions: [h('button', { class: 'btn ghost', onclick: () => m.close() }, 'Cancelar'), h('button', { class: 'btn', onclick: async () => { try { await api.put(`/api/classes/${id}/summary`, { ideas: list.filter((i) => i.text.trim()) }); m.close(); toast('Resumen revisado y guardado', 'ok'); drawPanel(); } catch (x) { fail(x); } } }, 'Guardar y marcar como revisado')] });
+    const m = modal('Revisar el resumen', h('div', { class: 'col' }, null, box), { wide: true, actions: [h('button', { class: 'btn ghost', onclick: () => m.close() }, 'Cancelar'), h('button', { class: 'btn', onclick: async () => { try { await api.put(`/api/classes/${id}/summary`, { ideas: list.filter((i) => i.text.trim()) }); m.close(); toast('Resumen revisado y guardado', 'ok'); drawPanel(); } catch (x) { fail(x); } } }, 'Guardar y marcar como revisado')] });
   }
   function publishCard() {
     const labels = { ninguno: ['Sin publicar', 'Solo tú ves esta clase.'], resumen: ['Solo el resumen', 'Los estudiantes ven el resumen, el mapa y el material.'], completo: ['Resumen y transcripción', 'Los estudiantes ven todo, pueden buscar, exportar y usar el repaso dirigido.'] };
@@ -75,7 +75,7 @@ export async function reviewView(info) {
   }
   function editSeg(seg) {
     const ta = h('textarea', { class: 'input', maxlength: 600, value: seg.text, style: { minHeight: '110px' } });
-    const m = modal('Corregir fragmento', h('div', { class: 'col' }, h('p', { class: 'small muted' }, 'El texto original se conserva y el fragmento quedará marcado como «editado».'), ta), { actions: [h('button', { class: 'btn ghost', onclick: () => m.close() }, 'Cancelar'), h('button', { class: 'btn', onclick: async () => { try { await api.patch(`/api/segments/${seg.id}`, { text: ta.value }); T.update(seg.id, ta.value); const cs = cache.segs.find((x) => x.id === seg.id); if (cs) { cs.text = ta.value; cs.edited = true; } m.close(); toast('Fragmento corregido', 'ok'); } catch (x) { fail(x); } } }, 'Guardar')] });
+    const m = modal('Corregir fragmento', h('div', { class: 'col' }, null, ta), { actions: [h('button', { class: 'btn ghost', onclick: () => m.close() }, 'Cancelar'), h('button', { class: 'btn', onclick: async () => { try { await api.patch(`/api/segments/${seg.id}`, { text: ta.value }); T.update(seg.id, ta.value); const cs = cache.segs.find((x) => x.id === seg.id); if (cs) { cs.text = ta.value; cs.edited = true; } m.close(); toast('Fragmento corregido', 'ok'); } catch (x) { fail(x); } } }, 'Guardar')] });
   }
 
   // ---------- Mapa de comprensión (plus)
@@ -95,7 +95,7 @@ export async function reviewView(info) {
       h('i', { class: 'lost', style: { height: `${(100 * b.lost) / r.max * 0.9}%` } }), h('i', { class: 'okb', style: { height: `${(100 * b.ok) / r.max * 0.9}%` } })));
     return [
       h('div', { class: 'grid g4 mb' }, [['Claridad de la clase', total.clarity == null ? '—' : `${total.clarity}%`, 'smile'], ['Momentos de confusión', r.moments.length, 'target'], ['Señales de apoyo', total.lost, 'lost'], ['Señales de «entendido»', total.ok, 'check']].map(([l, v, ic]) => h('div', { class: 'card pad-sm stat' }, h('span', { class: 'row', style: { gap: '6px' } }, icon(ic), l), h('b', {}, v)))),
-      h('div', { class: 'card' }, h('div', { class: 'card-h' }, h('h3', {}, icon('chart'), 'Mapa de comprensión por minuto')), h('p', { class: 'small muted mb' }, 'Cada columna es un minuto de clase. Toca una para ver qué pasó. Los puntos ámbar marcan momentos de confusión del grupo. Todo es anónimo y agregado.'),
+      h('div', { class: 'card' }, h('div', { class: 'card-h' }, h('h3', {}, icon('chart'), 'Mapa de comprensión por minuto')), null,
         h('div', { class: 'heat', role: 'group', 'aria-label': 'Mapa de calor de comprensión' }, cols), h('div', { class: 'heat-x', 'aria-hidden': 'true' }, r.minutes.map((b) => h('span', {}, b.minute % 2 === 0 ? b.minute + 1 : ''))),
         h('div', { class: 'legend' }, h('span', {}, h('i', { style: { background: '#E4572E' } }), 'Necesitaron apoyo'), h('span', {}, h('i', { style: { background: '#2F9E7A' } }), 'Entendieron'), h('span', {}, h('i', { style: { background: 'var(--amber)', borderRadius: '50%' } }), 'Momento de confusión')), sel),
       top ? h('div', { class: 'notice mt' }, icon('bulb'), h('div', {}, h('b', {}, isT ? 'Sugerencia para tu próxima clase: ' : 'Lo más difícil para el grupo: '), top.text ? `«${top.text}»` : `el minuto ${fmtT(top.t_ms)}`, ` (${top.students} personas). `, isT ? 'Vale la pena retomar esta idea con un ejemplo al inicio.' : 'Lo encuentras en tu repaso dirigido.')) : null,
@@ -107,9 +107,9 @@ export async function reviewView(info) {
   async function tabReview() {
     const r = await api.get(`/api/classes/${id}/review`);
     const key = `incluaula_quiz_${id}_${S.user.id}`; const score = store.get(key, {});
-    if (!r.items.length) return empty('zap', 'No hay fragmentos para repasar', 'Nadie marcó «Me perdí» en esta clase. ¡Buena señal! Revisa el resumen para repasar.');
+    if (!r.items.length) return empty('zap', 'No hay fragmentos para repasar', 'Nadie marcó «Me perdí» en esta clase.');
     const prog = h('div', { class: 'chip' }); const upd = () => { const done = Object.keys(score).length, ok = Object.values(score).filter(Boolean).length; clear(prog).append(icon('check'), `${ok} de ${r.items.filter((i) => i.quiz).length} respondidas bien`); }; upd();
-    return [h('div', { class: 'card tint mb' }, h('div', { class: 'row between wrap' }, h('div', {}, h('h3', {}, 'Tu repaso dirigido'), h('p', { class: 'small muted' }, isT ? 'Así lo ven tus estudiantes: los momentos donde el grupo se perdió y los que cada uno marcó.' : 'IncluAula armó este repaso con los momentos donde el grupo se perdió y los que tú marcaste.')), prog)),
+    return [h('div', { class: 'card tint mb' }, h('div', { class: 'row between wrap' }, h('div', {}, h('h3', {}, 'Tu repaso dirigido'), null), prog)),
       h('div', { class: 'list' }, r.items.map((it) => {
         const q = it.quiz; const fb = h('div', {});
         return h('article', { class: 'card' }, h('div', { class: 'row between wrap mb' }, h('div', { class: 'row' }, h('span', { class: `chip ${it.origin === 'grupo' ? 'amber' : ''}` }, it.origin === 'grupo' ? `El grupo se perdió aquí (${it.students})` : 'Tú marcaste este momento'), h('span', { class: 'chip line' }, icon('clock'), fmtT(it.t_ms))), h('button', { class: 'btn ghost sm', onclick: () => { st.tab = 'transcripcion'; drawTabs(); drawPanel().then(() => T && T.scrollToSeq(it.seq)); } }, 'Ir a la transcripción')),
