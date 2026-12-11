@@ -20,6 +20,7 @@ require('./routes/participation');
 require('./routes/learn');
 require('./routes/plus');
 require('./routes/admin');
+require('./routes/ops');
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 const server = createServer();
@@ -40,11 +41,12 @@ server.listen(PORT, HOST, () => {
 
 const { db } = require('./lib/db');
 backup.start(db);
+require('./lib/obs').startSla();
 // Al apagarse (por ejemplo cuando el hosting lo duerme) se hace un último respaldo.
 async function shutdown() {
   console.log('Cerrando IncluAula…');
   const hard = setTimeout(() => process.exit(0), backup.enabled ? 10000 : 2000); hard.unref();
-  if (backup.enabled) await backup.backupNow(db);
+  if (backup.enabled) await backup.backupNow(db, { force: true });
   server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 500).unref();
 }
 process.on('SIGINT', shutdown);

@@ -71,7 +71,7 @@ export function landing() {
   ];
   unshelled(h('div', { class: 'landing' },
     h('header', { class: 'l-nav' }, h('a', { class: 'logo', href: '#/' }, logoSvg(), 'IncluAula'),
-      h('div', { class: 'row' }, h('a', { class: 'btn ghost', href: '#/unirse' }, 'Unirme con código'), h('a', { class: 'btn', href: '#/ingresar' }, 'Iniciar sesión'))),
+      h('div', { class: 'row' }, h('a', { class: 'btn ghost', href: '#/unirse' }, h('span', { class: 'lbl-full' }, 'Unirme con código'), h('span', { class: 'lbl-short' }, 'Unirme')), h('a', { class: 'btn', href: '#/ingresar' }, h('span', { class: 'lbl-full' }, 'Iniciar sesión'), h('span', { class: 'lbl-short' }, 'Entrar')))),
     h('main', { id: 'view' },
       h('section', { class: 'hero' },
         h('div', {}, h('span', { class: 'chip amber', style: { marginBottom: '16px' } }, icon('zap'), 'Sin grabar audio · sin instalar nada'),

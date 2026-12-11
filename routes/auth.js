@@ -4,6 +4,7 @@ const { all, get, run, audit, settings, setting } = require('../lib/db');
 const U = require('../lib/util');
 const { publicUser, classByCode } = require('../lib/ctx');
 const { hub } = require('../lib/hub');
+const obs = require('../lib/obs');
 
 const publicSettings = () => {
   const s = settings();
@@ -21,21 +22,55 @@ const PREF_KEYS = {
 
 route('GET', '/api/auth/me', { auth: false }, ({ user }) => ({ user: publicUser(user), settings: publicSettings() }));
 
+// Registro de cada intento de ingreso (lo pidió el docente): quién, cuándo, desde dónde y con qué resultado.
+const MAX_FAILS = 3, ADMIN_LOCK_MS = 15 * 60e3;
+function logLogin(req, u, email, ok, reason, ip) {
+  run('INSERT INTO login_log(user_id,email,ok,reason,ip,agent,created_at) VALUES(?,?,?,?,?,?,?)', u ? u.id : null, email, ok ? 1 : 0, reason, ip, String(req.headers['user-agent'] || '').slice(0, 200), Date.now());
+  obs.loginResult(ok ? 'ok' : reason);
+}
+// Bloqueo a los 3 intentos fallidos: la cuenta queda bloqueada hasta que el administrador la desbloquee.
+// Para no dejar fuera de servicio a todo el sistema, las cuentas de administrador se bloquean solo 15 minutos.
+const isLocked = (u) => u.locked_at && (u.role !== 'admin' || Date.now() - u.locked_at < ADMIN_LOCK_MS);
+
 route('POST', '/api/auth/login', { auth: false }, async ({ req, res, body, ip }) => {
   const email = U.clean(body.email, 120).toLowerCase();
   const password = String(body.password || '');
   if (!email || !password) throw U.bad('Escribe tu correo y tu contraseña.');
   const lockKey = `login:${ip}:${email}`;
   const fc = U.failCount(lockKey, 15 * 60e3);
-  if (fc.n >= 6) throw new U.HttpError(429, `Demasiados intentos fallidos. Espera ${Math.ceil(fc.retryMs / 60e3)} min e intenta de nuevo.`);
+  if (fc.n >= 6) { logLogin(req, null, email, false, 'limite_ip', ip); throw new U.HttpError(429, `Demasiados intentos fallidos. Espera ${Math.ceil(fc.retryMs / 60e3)} min e intenta de nuevo.`); }
   const u = get('SELECT * FROM users WHERE email=?', email);
+  if (u && isLocked(u)) {
+    logLogin(req, u, email, false, 'cuenta_bloqueada', ip);
+    throw new U.HttpError(423, u.role === 'admin' ? 'Cuenta bloqueada por intentos fallidos. Espera 15 minutos.' : 'Tu cuenta está bloqueada por intentos fallidos. Pide al administrador que la desbloquee.');
+  }
   const ok = u ? await U.verifyPassword(password, u.pass_hash) : await U.verifyPassword(password, 'scrypt$AAAAAAAAAAAAAAAAAAAAAA==$AAAA');
-  if (!u || !ok) { U.failRecord(lockKey); audit(u?.id, 'auth.login_fallido', email, ip); throw new U.HttpError(401, 'El correo o la contraseña no son correctos.'); }
-  if (!u.active) throw new U.HttpError(403, 'Tu cuenta está desactivada. Comunícate con el administrador.');
+  if (!u || !ok) {
+    U.failRecord(lockKey); audit(u?.id, 'auth.login_fallido', email, ip);
+    if (u) {
+      // si el bloqueo de un administrador ya venció, el conteo empieza de nuevo
+      const prev = u.locked_at && !isLocked(u) ? 0 : u.failed_logins;
+      const n = prev + 1;
+      if (n >= MAX_FAILS) {
+        run('UPDATE users SET failed_logins=?, locked_at=?, lock_reason=? WHERE id=?', n, Date.now(), `${MAX_FAILS} intentos fallidos`, u.id);
+        run('DELETE FROM sessions WHERE user_id=?', u.id);
+        audit(u.id, 'auth.cuenta_bloqueada', `${email}: ${n} intentos fallidos`, ip);
+        logLogin(req, u, email, false, 'bloqueada_ahora', ip);
+        throw new U.HttpError(423, u.role === 'admin' ? 'Cuenta bloqueada por 3 intentos fallidos. Espera 15 minutos.' : 'Tu cuenta se bloqueó por 3 intentos fallidos. Pide al administrador que la desbloquee.');
+      }
+      run('UPDATE users SET failed_logins=?, locked_at=NULL, lock_reason=NULL WHERE id=?', n, u.id);
+      logLogin(req, u, email, false, 'clave_incorrecta', ip);
+      throw new U.HttpError(401, 'El correo o la contraseña no son correctos.');
+    }
+    logLogin(req, null, email, false, 'usuario_desconocido', ip);
+    throw new U.HttpError(401, 'El correo o la contraseña no son correctos.');
+  }
+  if (!u.active) { logLogin(req, u, email, false, 'cuenta_desactivada', ip); throw new U.HttpError(403, 'Tu cuenta está desactivada. Comunícate con el administrador.'); }
   U.failClear(lockKey);
-  run('UPDATE users SET last_login=? WHERE id=?', Date.now(), u.id);
+  run('UPDATE users SET last_login=?, failed_logins=0, locked_at=NULL, lock_reason=NULL WHERE id=?', Date.now(), u.id);
   startSession(req, res, u.id, !!body.remember);
   audit(u.id, 'auth.login', '', ip);
+  logLogin(req, u, email, true, 'ok', ip);
   return { user: publicUser(u) };
 });
 
@@ -91,7 +126,7 @@ route('POST', '/api/auth/reset', { auth: false }, async ({ body, ip }) => {
   const r = get('SELECT * FROM reset_tokens WHERE id=?', U.sha256(t));
   if (!r || r.used || r.expires_at < Date.now()) throw U.bad('El enlace no es válido o ya venció. Pide uno nuevo.');
   const hash = await U.hashPassword(body.password);
-  run('UPDATE users SET pass_hash=? WHERE id=?', hash, r.user_id);
+  run('UPDATE users SET pass_hash=?, failed_logins=0, locked_at=NULL, lock_reason=NULL WHERE id=?', hash, r.user_id);
   run('UPDATE reset_tokens SET used=1 WHERE id=?', r.id);
   run('DELETE FROM sessions WHERE user_id=?', r.user_id);
   audit(r.user_id, 'auth.contrasena_restablecida', '', ip);

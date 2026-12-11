@@ -1,0 +1,26 @@
+# Monitoreo de IncluAula en tu computadora:   docker compose up -d
+#   Prometheus  http://localhost:9090   (recursos, consultas, alertas)
+#   Grafana     http://localhost:3001   (usuario admin / admin; la fuente de datos ya viene configurada)
+#   Alertmanager http://localhost:9093
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - ./metrics_token:/etc/prometheus/metrics_token:ro
+    ports: ['9090:9090']
+    depends_on: [alertmanager, blackbox]
+  alertmanager:
+    image: prom/alertmanager:latest
+    volumes: ['./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro']
+    ports: ['9093:9093']
+  blackbox:
+    image: prom/blackbox-exporter:latest
+    volumes: ['./blackbox.yml:/config/blackbox.yml:ro']
+    command: ['--config.file=/config/blackbox.yml']
+  grafana:
+    image: grafana/grafana:latest
+    ports: ['3001:3000']
+    volumes: ['./grafana-datasource.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro']
+    depends_on: [prometheus]

@@ -9,7 +9,7 @@ const A = { roles: ['admin'] };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ROLES = ['admin', 'docente', 'estudiante'];
 const tempPassword = () => `${crypto.randomBytes(4).toString('hex')}A${crypto.randomInt(10, 99)}`;
-const userRow = (u) => ({ id: u.id, name: u.name, email: u.email, role: u.role, active: !!u.active, created_at: u.created_at, last_login: u.last_login });
+const userRow = (u) => ({ id: u.id, name: u.name, email: u.email, role: u.role, active: !!u.active, created_at: u.created_at, last_login: u.last_login, locked: !!u.locked_at && (u.role !== 'admin' || Date.now() - u.locked_at < 15 * 60e3), failed_logins: u.failed_logins || 0, locked_at: u.locked_at || null });
 
 route('GET', '/api/admin/overview', A, () => {
   const n = (sql, ...p) => get(sql, ...p).n;
@@ -58,7 +58,7 @@ route('PATCH', '/api/admin/users/:id', A, async ({ user, params, body, ip }) => 
   if (body.name) run('UPDATE users SET name=? WHERE id=?', U.str(body.name, 'El nombre', 3, 80), t.id);
   if (body.reset) { // restablecimiento asistido: la persona recibe una clave temporal
     const pw = tempPassword();
-    run('UPDATE users SET pass_hash=? WHERE id=?', await U.hashPassword(pw), t.id);
+    run('UPDATE users SET pass_hash=?, failed_logins=0, locked_at=NULL, lock_reason=NULL WHERE id=?', await U.hashPassword(pw), t.id);
     run('DELETE FROM sessions WHERE user_id=?', t.id);
     audit(user.id, 'admin.clave_restablecida', t.email, ip);
     out.temp_password = pw;

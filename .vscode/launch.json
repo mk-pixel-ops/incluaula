@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "IncluAula: iniciar servidor",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/server.js",
+      "runtimeArgs": ["--disable-warning=ExperimentalWarning"],
+      "console": "integratedTerminal",
+      "env": { "PORT": "3000" }
+    },
+    {
+      "name": "IncluAula: ejecutar pruebas",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/test/api.test.js",
+      "runtimeArgs": ["--disable-warning=ExperimentalWarning"],
+      "console": "integratedTerminal"
+    }
+  ]
+}

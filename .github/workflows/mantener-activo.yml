@@ -1,0 +1,26 @@
+# Visita el sistema cada 10 minutos para que Render (plan gratuito) no lo duerma.
+# Configuración: en GitHub -> Settings -> Secrets and variables -> Actions -> Variables
+# crea la variable APP_URL con la dirección de Render, por ejemplo https://incluaula.onrender.com
+name: Mantener activo
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Visitar el sistema
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          if [ -z "$APP_URL" ]; then echo "Falta la variable APP_URL"; exit 0; fi
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 "$APP_URL/api/auth/me" || echo 000)
+            echo "Intento $i: respuesta $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          exit 1

@@ -1,0 +1,86 @@
+# Reglas de alerta y de SLA de IncluAula.
+groups:
+  - name: incluaula-sla
+    rules:
+      - alert: IncluAulaCaido
+        expr: probe_success{job="incluaula-disponibilidad"} == 0
+        for: 2m
+        labels: { severidad: critica }
+        annotations:
+          resumen: "IncluAula no responde"
+          detalle: "El sistema no contestó durante 2 minutos. Si usas Render gratuito, puede estar despertando (tarda cerca de 1 minuto)."
+
+      - alert: SLADisponibilidadIncumplido
+        # Meta: 99 % de disponibilidad en los últimos 7 días
+        expr: avg_over_time(probe_success{job="incluaula-disponibilidad"}[7d]) < 0.99
+        for: 10m
+        labels: { severidad: alta }
+        annotations:
+          resumen: "SLA de disponibilidad por debajo de 99 %"
+          detalle: "Disponibilidad de 7 días: {{ $value | humanizePercentage }}"
+
+      - alert: SLAErroresDelServidor
+        # Meta: menos de 1 % de respuestas 5xx
+        expr: |
+          sum(rate(incluaula_http_requests_total{status=~"5.."}[5m]))
+            / clamp_min(sum(rate(incluaula_http_requests_total[5m])), 0.001) > 0.01
+        for: 5m
+        labels: { severidad: alta }
+        annotations:
+          resumen: "Más de 1 % de respuestas con error del servidor"
+
+      - alert: SLALatenciaAlta
+        # Meta: p95 de la API por debajo de 2 segundos
+        expr: histogram_quantile(0.95, sum(rate(incluaula_http_request_duration_seconds_bucket[5m])) by (le)) > 2
+        for: 5m
+        labels: { severidad: alta }
+        annotations:
+          resumen: "El p95 de la API supera 2 segundos"
+          detalle: "p95 actual: {{ $value | humanizeDuration }}"
+
+      - alert: SLAIndicadorInterno
+        expr: incluaula_sla_ok == 0
+        for: 2m
+        labels: { severidad: alta }
+        annotations:
+          resumen: "El sistema reporta un indicador de SLA fuera de meta: {{ $labels.indicator }}"
+
+  - name: incluaula-recursos
+    rules:
+      - alert: MemoriaAlta
+        # Render gratuito ofrece 512 MB
+        expr: process_resident_memory_bytes{job="incluaula"} > 450 * 1024 * 1024
+        for: 5m
+        labels: { severidad: media }
+        annotations: { resumen: "El sistema usa más de 450 MB de memoria" }
+
+      - alert: CPUAlta
+        expr: process_cpu_percent{job="incluaula"} > 85
+        for: 5m
+        labels: { severidad: media }
+        annotations: { resumen: "CPU por encima de 85 % durante 5 minutos" }
+
+      - alert: RetrasoDelServidor
+        expr: nodejs_eventloop_lag_seconds{job="incluaula"} > 0.2
+        for: 3m
+        labels: { severidad: media }
+        annotations: { resumen: "El servidor tarda en atender (bucle de eventos saturado)" }
+
+      - alert: RespaldoDesactualizado
+        expr: (time() - incluaula_backup_last_success_timestamp_seconds) > 2 * 3600 and incluaula_backup_last_success_timestamp_seconds > 0
+        for: 10m
+        labels: { severidad: media }
+        annotations: { resumen: "Hace más de 2 horas que no se guarda un respaldo" }
+
+  - name: incluaula-seguridad
+    rules:
+      - alert: CuentasBloqueadas
+        expr: incluaula_accounts_locked > 0
+        for: 1m
+        labels: { severidad: baja }
+        annotations: { resumen: "Hay {{ $value }} cuenta(s) bloqueada(s) esperando que el administrador las desbloquee" }
+
+      - alert: PicoDeIngresosFallidos
+        expr: increase(incluaula_login_total{result=~"clave_incorrecta|usuario_desconocido|bloqueada_ahora|cuenta_bloqueada"}[10m]) > 20
+        labels: { severidad: media }
+        annotations: { resumen: "Más de 20 intentos de ingreso fallidos en 10 minutos" }

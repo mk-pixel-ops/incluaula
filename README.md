@@ -109,3 +109,6 @@ Render duerme el servicio tras 15 minutos sin visitas. El proyecto incluye `.git
 4. En la pestaña *Actions* puedes pulsar *Run workflow* para probarlo. Debe salir en verde.
 
 Notas: GitHub a veces retrasa estas tareas unos minutos, y si el repositorio pasa 60 días sin cambios las pausa. Para el día de la exposición se puede reforzar con UptimeRobot (uptimerobot.com), apuntando a `/api/auth/me` cada 5 minutos.
+
+## Operación, monitoreo y soporte (v1.6)
+Bloqueo de cuentas a los 3 intentos, registro de accesos, métricas para Prometheus, avisos de SLA, pruebas con JMeter, soporte con Jira, historial de versiones y respaldo en Google Drive: ver [`docs/OPERACION.md`](docs/OPERACION.md).

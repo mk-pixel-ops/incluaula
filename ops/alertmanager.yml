@@ -1,0 +1,12 @@
+# Alertmanager: envía las alertas a un webhook (Slack, Discord, Teams o un receptor propio).
+# Para correo, reemplaza el receptor por email_configs (ver la documentación de Alertmanager).
+route:
+  receiver: equipo
+  group_by: [alertname]
+  group_wait: 30s
+  repeat_interval: 4h
+receivers:
+  - name: equipo
+    webhook_configs:
+      - url: 'https://example.invalid/reemplaza-por-tu-webhook'   # <-- cambia esta línea
+        send_resolved: true

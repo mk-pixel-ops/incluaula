@@ -1,0 +1,7 @@
+modules:
+  http_2xx:
+    prober: http
+    timeout: 70s          # Render gratuito puede tardar ~1 min en despertar
+    http:
+      valid_status_codes: [200]
+      method: GET

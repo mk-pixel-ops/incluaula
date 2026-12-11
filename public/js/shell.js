@@ -1,11 +1,11 @@
 // Estructura general de la aplicación: menú lateral (escritorio), barra inferior (móvil) y cabecera.
 import { S, h, $, $$, clear, icon, logoSvg, api, go, here, initials, prefs, savePrefs, toast } from './core.js';
 
-const NAV = {
-  estudiante: [['#/inicio', 'home', 'Inicio'], ['#/clases', 'users', 'Mis clases'], ['#/historial', 'book', 'Historial'], ['#/alertas', 'bell', 'Mis alertas'], ['#/notas', 'pencil', 'Notas'], ['#/accesibilidad', 'eye', 'Accesibilidad'], ['#/config', 'cog', 'Configuración']],
-  invitado: [['#/inicio', 'home', 'Inicio'], ['#/alertas', 'bell', 'Mis alertas'], ['#/accesibilidad', 'eye', 'Accesibilidad'], ['#/config', 'cog', 'Configuración']],
-  docente: [['#/inicio', 'home', 'Inicio'], ['#/clases', 'mic', 'Mis clases'], ['#/historial', 'book', 'Historial'], ['#/accesibilidad', 'eye', 'Accesibilidad'], ['#/config', 'cog', 'Configuración']],
-  admin: [['#/admin', 'chart', 'Panel'], ['#/admin/usuarios', 'users', 'Usuarios'], ['#/admin/clases', 'book', 'Clases'], ['#/admin/auditoria', 'shield', 'Auditoría'], ['#/admin/config', 'cog', 'Institución'], ['#/accesibilidad', 'eye', 'Accesibilidad']],
+export const NAV = {
+  estudiante: [['#/inicio', 'home', 'Inicio'], ['#/clases', 'users', 'Mis clases'], ['#/historial', 'book', 'Historial'], ['#/alertas', 'bell', 'Mis alertas'], ['#/notas', 'pencil', 'Notas'], ['#/accesibilidad', 'eye', 'Accesibilidad'], ['#/config', 'cog', 'Configuración'], ['#/soporte', 'help', 'Soporte'], ['#/versiones', 'list', 'Versiones']],
+  invitado: [['#/inicio', 'home', 'Inicio'], ['#/alertas', 'bell', 'Mis alertas'], ['#/accesibilidad', 'eye', 'Accesibilidad'], ['#/config', 'cog', 'Configuración'], ['#/soporte', 'help', 'Soporte'], ['#/versiones', 'list', 'Versiones']],
+  docente: [['#/inicio', 'home', 'Inicio'], ['#/clases', 'mic', 'Mis clases'], ['#/historial', 'book', 'Historial'], ['#/accesibilidad', 'eye', 'Accesibilidad'], ['#/config', 'cog', 'Configuración'], ['#/soporte', 'help', 'Soporte'], ['#/versiones', 'list', 'Versiones']],
+  admin: [['#/admin', 'chart', 'Panel'], ['#/admin/usuarios', 'users', 'Usuarios'], ['#/admin/clases', 'book', 'Clases'], ['#/admin/accesos', 'lock', 'Accesos'], ['#/admin/auditoria', 'shield', 'Auditoría'], ['#/admin/servicio', 'zap', 'Servicio'], ['#/admin/config', 'cog', 'Institución'], ['#/accesibilidad', 'eye', 'Accesibilidad'], ['#/soporte', 'help', 'Soporte'], ['#/versiones', 'list', 'Versiones']],
 };
 const ROLE = { estudiante: 'Estudiante', docente: 'Docente', admin: 'Administrador', invitado: 'Invitado' };
 let built = false;
@@ -18,6 +18,14 @@ function navLinks(cls) {
     return h('a', { href, 'aria-current': active ? 'page' : null }, icon(ic), cls === 'bottom' ? h('span', {}, label.split(' ').pop()) : label,
       label === 'Mis alertas' && S.alerts ? h('span', { class: 'badge', 'aria-label': `${S.alerts} sin leer` }, S.alerts) : null);
   });
+}
+
+// Barra inferior del celular: 4 accesos y «Más» con el resto del menú.
+function bottomLinks() {
+  const all = navLinks('bottom'), items = NAV[S.user.role] || [];
+  if (items.length <= 5) return all;
+  const cur = here().split('?')[0];
+  return [...all.slice(0, 4), h('a', { href: '#/mas', 'aria-current': cur === '/mas' || items.slice(4).some(([hf]) => cur.startsWith(hf.slice(1))) ? 'page' : null }, icon('menu'), h('span', {}, 'Más'))];
 }
 
 export function unshelled(node) { built = false; clear($('#app')).append(node); }
@@ -50,7 +58,7 @@ export async function refreshAlerts() {
   if (!S.user || !['estudiante', 'invitado'].includes(S.user.role)) { S.alerts = 0; return; }
   try { S.alerts = (await api.get('/api/alerts?unread=1')).alerts.length; } catch { /* */ }
   const n = $('#nav'); if (n) { clear(n).append(...navLinks()); }
-  const b = $('#bnav'); if (b) { clear(b).append(...navLinks('bottom').slice(0, 5)); }
+  const b = $('#bnav'); if (b) { clear(b).append(...bottomLinks()); }
 }
 
 // Monta (o reutiliza) la estructura y coloca el contenido
@@ -58,7 +66,7 @@ export function page(title, ...content) {
   if (!built || !$('#view')) build();
   $('#ptitle').textContent = title; document.title = `${title} · IncluAula`;
   clear($('#nav')).append(...navLinks());
-  clear($('#bnav')).append(...navLinks('bottom').slice(0, 5));
+  clear($('#bnav')).append(...bottomLinks());
   const v = clear($('#view')); v.append(...content.flat(Infinity).filter((x) => x != null && x !== false));
   return v;
 }

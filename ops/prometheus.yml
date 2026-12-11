@@ -1,0 +1,39 @@
+# Prometheus para IncluAula. Se ejecuta en tu computadora (ver docker-compose.yml) y consulta el sistema publicado.
+# Cambia «incluaula.onrender.com» por tu dirección y guarda el token en ops/metrics_token (una sola línea: el valor de METRICS_TOKEN).
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']
+
+scrape_configs:
+  # Recursos y tráfico del sistema (CPU, memoria, peticiones, latencia, conexiones, SLA)
+  - job_name: incluaula
+    scheme: https
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/metrics_token
+    static_configs:
+      - targets: ['incluaula.onrender.com']
+        labels: { servicio: incluaula }
+
+  # Disponibilidad vista desde fuera (¿responde el sistema?). Es la base del SLA de disponibilidad.
+  - job_name: incluaula-disponibilidad
+    metrics_path: /probe
+    params: { module: [http_2xx] }
+    static_configs:
+      - targets: ['https://incluaula.onrender.com/api/auth/me']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115

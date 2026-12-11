@@ -4,11 +4,12 @@ import { refreshAlerts, page } from './shell.js';
 import { initAuthRoutes } from './auth.js';
 import { initPageRoutes } from './pages.js';
 import { initAdminRoutes } from './admin.js';
+import { initOpsRoutes } from './ops.js';
 import { waitingRoom, studentLive } from './student.js';
 import { teacherRoom } from './teacher.js';
 import { reviewView } from './review.js';
 
-initAuthRoutes(); initPageRoutes(); initAdminRoutes();
+initAuthRoutes(); initPageRoutes(); initAdminRoutes(); initOpsRoutes();
 
 // Un solo enlace /clase/:id: según el rol y el estado se muestra la vista adecuada
 route('/clase/:id', async ({ id }) => {

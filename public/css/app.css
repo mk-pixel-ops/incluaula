@@ -285,3 +285,18 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .92rem; } .tbl th
   #view { padding-left: 12px; padding-right: 12px; }
   .modal, .dialog { max-width: calc(100vw - 16px); }
 }
+
+/* Barra superior de la página principal en celulares */
+.lbl-short { display: none; }
+.l-nav .logo { min-width: 0; white-space: nowrap; }
+@media (max-width: 560px) {
+  .lbl-full { display: none; } .lbl-short { display: inline; }
+  .l-nav { gap: 10px; padding-left: 16px; padding-right: 16px; }
+  .l-nav .row { gap: 8px; flex-shrink: 0; }
+  .l-nav .btn { padding-left: 14px; padding-right: 14px; }
+}
+@media (max-width: 360px) {
+  .l-nav .logo { font-size: 1.05rem; gap: 6px; }
+  .l-nav .logo svg, .l-nav .logo img { width: 30px; height: 30px; }
+  .l-nav .btn { padding-left: 11px; padding-right: 11px; font-size: .9rem; }
+}
