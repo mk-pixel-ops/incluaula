@@ -61,7 +61,8 @@ route('POST', '/api/admin/backup/run', A, async ({ user, ip }) => {
 });
 
 // ------------------------------------------------------------------ Soporte (Jira)
-route('GET', '/api/support/config', () => ({ portal_url: support.portalUrl(), jira: support.jiraEnabled() }));
+// El enlace al portal de Jira es solo para el administrador; los demás no tienen acceso a Jira.
+route('GET', '/api/support/config', ({ user }) => ({ portal_url: user.role === 'admin' ? support.portalUrl() : '', jira: support.jiraEnabled() }));
 route('POST', '/api/support', { limit: 20 * 1024 }, async ({ user, body, ip }) => {
   const rl = U.hit(`support:${user.id}`, 5, 3600e3);
   if (!rl.ok) throw new U.HttpError(429, 'Enviaste varias solicitudes seguidas. Intenta de nuevo en un rato.');
@@ -76,7 +77,7 @@ route('POST', '/api/support', { limit: 20 * 1024 }, async ({ user, body, ip }) =
   audit(user.id, 'soporte.solicitud', `#${id} ${kind}${jira ? ' → ' + jira.key : ''}`, ip);
   return { ticket: get('SELECT id,kind,subject,status,jira_key,jira_url,created_at FROM support_tickets WHERE id=?', id), jira_error: error ? 'No se pudo crear la incidencia en Jira; quedó registrada y el equipo la revisará.' : null };
 });
-route('GET', '/api/support/mine', ({ user }) => ({ tickets: all('SELECT id,kind,subject,status,jira_key,jira_url,created_at FROM support_tickets WHERE user_id=? ORDER BY id DESC LIMIT 30', user.id) }));
+route('GET', '/api/support/mine', ({ user }) => ({ tickets: all('SELECT id,kind,subject,status,jira_key,jira_url,created_at FROM support_tickets WHERE user_id=? ORDER BY id DESC LIMIT 30', user.id).map((t) => (user.role === 'admin' ? t : { ...t, jira_url: null })) }));
 route('GET', '/api/admin/support', A, () => ({ tickets: all('SELECT t.id,t.kind,t.subject,t.detail,t.status,t.jira_key,t.jira_url,t.created_at,u.name,u.email FROM support_tickets t LEFT JOIN users u ON u.id=t.user_id ORDER BY t.id DESC LIMIT 100') }));
 
 // ------------------------------------------------------------------ Versiones (visible sin iniciar sesión)

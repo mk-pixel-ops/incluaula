@@ -110,6 +110,12 @@ async function login(email, password) { const x = await api('POST', '/api/auth/l
   assert.equal(t.status, 200); assert.equal(t.data.ticket.jira_key, 'SCRUM-901');
   const j = seen.jira[0]; assert.equal(j.auth, 'Basic ' + Buffer.from('equipo@x.pe:jt').toString('base64')); assert.equal(j.body.fields.project.key, 'SCRUM'); assert.match(j.body.fields.summary, /No carga la transcripción/);
   assert.equal((await api('GET', '/api/support/mine', null, st.cookie)).data.tickets.length, 1); pass('una solicitud de soporte crea la incidencia en Jira y queda en «mis solicitudes»');
+  // El enlace al portal de Jira y los enlaces a las incidencias son solo del administrador
+  const cs = (await api('GET', '/api/support/config', null, st.cookie)).data, ca = (await api('GET', '/api/support/config', null, adm.cookie)).data;
+  assert.equal(cs.portal_url, ''); assert.ok(ca.portal_url);
+  const ms = (await api('GET', '/api/support/mine', null, st.cookie)).data.tickets[0]; assert.equal(ms.jira_key, 'SCRUM-901'); assert.equal(ms.jira_url, null);
+  assert.ok((await api('GET', '/api/admin/support', null, adm.cookie)).data.tickets[0].jira_url);
+  pass('el portal y los enlaces de Jira solo los ve el administrador');
 
   // 6) Versiones (sin iniciar sesión)
   const v = (await api('GET', '/api/versions')).data; assert.equal(v.current.version, require('../package.json').version); assert.ok(v.history.length >= 3); pass('el historial de versiones se puede consultar');

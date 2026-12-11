@@ -1,0 +1,295 @@
+{
+  "started": "2026-12-11T17:16:24.444Z",
+  "node": "v22.23.5",
+  "tests": [
+    {
+      "group": "Autenticación",
+      "name": "RF-01 rechaza credenciales incorrectas con mensaje genérico",
+      "ok": true,
+      "ms": 63
+    },
+    {
+      "group": "Autenticación",
+      "name": "RNF-08 bloquea tras demasiados intentos fallidos",
+      "ok": true,
+      "ms": 186
+    },
+    {
+      "group": "Autenticación",
+      "name": "RF-03 la recuperación responde igual exista o no la cuenta",
+      "ok": true,
+      "ms": 3
+    },
+    {
+      "group": "Autenticación",
+      "name": "RF-04 el rol lo decide el servidor (un estudiante no crea clases)",
+      "ok": true,
+      "ms": 3
+    },
+    {
+      "group": "Autenticación",
+      "name": "RNF-08 rechaza solicitudes sin sesión y sin cabecera anti-CSRF",
+      "ok": true,
+      "ms": 3
+    },
+    {
+      "group": "Autenticación",
+      "name": "RNF-08 contraseña con política mínima y registro validado",
+      "ok": true,
+      "ms": 31
+    },
+    {
+      "group": "Autenticación",
+      "name": "RNF-08 resiste inyección SQL y no expone el hash",
+      "ok": true,
+      "ms": 31
+    },
+    {
+      "group": "Clase en vivo",
+      "name": "RF-05 crear clase genera código no secuencial y no activa el micrófono",
+      "ok": true,
+      "ms": 2
+    },
+    {
+      "group": "Clase en vivo",
+      "name": "RF-09 respeta las transiciones de estado",
+      "ok": true,
+      "ms": 4
+    },
+    {
+      "group": "Clase en vivo",
+      "name": "RF-06 ingreso con código y validación en servidor",
+      "ok": true,
+      "ms": 4
+    },
+    {
+      "group": "Clase en vivo",
+      "name": "RF-07 el invitado queda en sala de espera hasta que el docente lo admite",
+      "ok": true,
+      "ms": 7
+    },
+    {
+      "group": "Clase en vivo",
+      "name": "RF-09 no se aceptan segmentos hasta que la clase está en vivo",
+      "ok": true,
+      "ms": 3
+    },
+    {
+      "group": "Tiempo real",
+      "name": "RF-10 el segmento llega por SSE a los estudiantes admitidos",
+      "ok": true,
+      "ms": 5
+    },
+    {
+      "group": "Tiempo real",
+      "name": "RF-13 no duplica un segmento idéntico enviado dos veces seguidas",
+      "ok": true,
+      "ms": 1
+    },
+    {
+      "group": "Tiempo real",
+      "name": "RF-11 al reconectar se recuperan los eventos perdidos sin duplicados",
+      "ok": true,
+      "ms": 560
+    },
+    {
+      "group": "Tiempo real",
+      "name": "RF-13 una transcripción editada conserva el texto original",
+      "ok": true,
+      "ms": 9
+    },
+    {
+      "group": "Tiempo real",
+      "name": "RF-14 palabras clave e ideas principales con referencia al segmento",
+      "ok": true,
+      "ms": 8
+    },
+    {
+      "group": "Alertas",
+      "name": "RF-17/18/19 una regla detecta el nombre y entrega la tarjeta con contexto",
+      "ok": true,
+      "ms": 262
+    },
+    {
+      "group": "Alertas",
+      "name": "RN-06 la misma regla no repite avisos dentro del enfriamiento",
+      "ok": true,
+      "ms": 11
+    },
+    {
+      "group": "Alertas",
+      "name": "RN-07 las reglas y avisos son privados de su propietario",
+      "ok": true,
+      "ms": 3
+    },
+    {
+      "group": "Alertas",
+      "name": "RNF-03 precisión y recuperación de la detección (conjunto etiquetado)",
+      "ok": true,
+      "ms": 26
+    },
+    {
+      "group": "Participación",
+      "name": "RF-22 la pregunta es privada y respeta el límite de 500 caracteres",
+      "ok": true,
+      "ms": 8
+    },
+    {
+      "group": "Participación",
+      "name": "RN-08 limita el envío a una pregunta cada 10 s (servidor)",
+      "ok": true,
+      "ms": 1
+    },
+    {
+      "group": "Participación",
+      "name": "RF-26 el docente comparte una respuesta sin revelar al autor",
+      "ok": true,
+      "ms": 5
+    },
+    {
+      "group": "Participación",
+      "name": "RF-23/29 las aclaraciones se agrupan sin mostrar nombres",
+      "ok": true,
+      "ms": 4
+    },
+    {
+      "group": "Participación",
+      "name": "RF-24 turnos y aportes escritos sin activar micrófono; el docente asigna",
+      "ok": true,
+      "ms": 13
+    },
+    {
+      "group": "Participación",
+      "name": "RF-25 el texto leído por voz no se vuelve a registrar como discurso",
+      "ok": true,
+      "ms": 0
+    },
+    {
+      "group": "Participación",
+      "name": "RF-27/30 actividad de opción múltiple con resultados agregados",
+      "ok": true,
+      "ms": 11
+    },
+    {
+      "group": "Pulso",
+      "name": "la señal es anónima, agregada y limitada por tiempo",
+      "ok": true,
+      "ms": 4
+    },
+    {
+      "group": "Pulso",
+      "name": "detecta un momento de confusión cuando varias personas se pierden",
+      "ok": true,
+      "ms": 2
+    },
+    {
+      "group": "Pulso",
+      "name": "solo se acepta durante la clase en vivo y de estudiantes",
+      "ok": true,
+      "ms": 2
+    },
+    {
+      "group": "Publicación",
+      "name": "RF-28 finalizar no publica; el resumen automático exige revisión (RN-09, RN-15)",
+      "ok": true,
+      "ms": 6
+    },
+    {
+      "group": "Publicación",
+      "name": "RF-33 con «solo resumen» el estudiante no recibe la transcripción",
+      "ok": true,
+      "ms": 36
+    },
+    {
+      "group": "Publicación",
+      "name": "RF-34 con publicación completa se puede buscar y exportar sin datos privados",
+      "ok": true,
+      "ms": 8
+    },
+    {
+      "group": "Pulso",
+      "name": "repaso dirigido: fragmentos confusos con pregunta de autoevaluación",
+      "ok": true,
+      "ms": 2
+    },
+    {
+      "group": "Materiales",
+      "name": "RN-16 valida tipo real, tamaño y enlaces",
+      "ok": true,
+      "ms": 39
+    },
+    {
+      "group": "Administración",
+      "name": "RF-37 el administrador gestiona usuarios y ve solo metadatos de clases",
+      "ok": true,
+      "ms": 70
+    },
+    {
+      "group": "Administración",
+      "name": "RF-38 auditoría y métricas sin volcar texto sensible",
+      "ok": true,
+      "ms": 3
+    },
+    {
+      "group": "Plus",
+      "name": "Plus de comprensión: marcas por frase, términos con definición y frases dudosas",
+      "ok": true,
+      "ms": 24
+    },
+    {
+      "group": "Acceso",
+      "name": "RF-05 ingreso con Google: entra a la cuenta existente, crea estudiantes nuevos y no deja entrar con datos falsos",
+      "ok": true,
+      "ms": 44
+    },
+    {
+      "group": "Exportación",
+      "name": "RF-33 la clase se exporta en Word, PDF, TXT y Markdown",
+      "ok": true,
+      "ms": 13
+    },
+    {
+      "group": "Administración",
+      "name": "RF-37 el administrador suspende y reactiva una clase con motivo, sin leer su contenido",
+      "ok": true,
+      "ms": 10
+    },
+    {
+      "group": "Privacidad",
+      "name": "RF-39 la persona borra sus notas y alertas; archivar y eliminar clase exige credenciales de administrador",
+      "ok": true,
+      "ms": 140
+    },
+    {
+      "group": "Rendimiento",
+      "name": "RNF-05 / RNF-01 cinco salas con 40 estudiantes: entrega de segmentos por SSE",
+      "ok": true,
+      "ms": 12485
+    }
+  ],
+  "metrics": {
+    "alert_first_ms": 7,
+    "alerts": {
+      "casos": 26,
+      "VP": 15,
+      "FP": 0,
+      "FN": 0,
+      "VN": 11,
+      "precision": 1,
+      "recall": 1
+    },
+    "carga": {
+      "salas": 5,
+      "estudiantes": 200,
+      "conexiones_sse": 200,
+      "entregas_esperadas": 1200,
+      "entregas_recibidas": 1200,
+      "p50_ms": 7,
+      "p95_ms": 12,
+      "max_ms": 14
+    }
+  },
+  "passed": 44,
+  "failed": 0,
+  "finished": "2026-12-11T17:16:39.431Z"
+}
